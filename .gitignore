@@ -1,0 +1,1 @@
+.env\n.env.*\n!.env.example\n.venv/\n__pycache__/\n*.py[cod]\n.ipynb_checkpoints/\n.DS_Store\nresults/raw/\ndata/private/\n
