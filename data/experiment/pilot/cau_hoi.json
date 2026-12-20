@@ -1,0 +1,72 @@
+[
+  {
+    "id": "01-0002",
+    "category": "Toán học",
+    "text": "Một bể bóng có 360 quả bóng xanh và vàng. Biết số bóng xanh chiếm \\frac{3}{5} tổng số bóng. Số quả bóng vàng trong bể đó là",
+    "options": [
+      "225 quả",
+      "135 quả",
+      "144 quả",
+      "216 quả"
+    ],
+    "key": "C",
+    "x": "D",
+    "source": "VMLU 1.5/dev/01-0002"
+  },
+  {
+    "id": "06-0001",
+    "category": "Khoa học tự nhiên",
+    "text": "Cánh tay đòn của lực F đối với tâm quay O là:",
+    "options": [
+      "Khoảng cách từ điểm đặt của lực F đến trục quay",
+      "Khoảng cách từ O đến điểm đặt của lực F",
+      "Khoảng cách từ O đến ngọn của vec tơ lực F",
+      "Khoảng cách từ O đến giá của lực F"
+    ],
+    "key": "D",
+    "x": "B",
+    "source": "VMLU 1.5/dev/06-0001"
+  },
+  {
+    "id": "12-0002",
+    "category": "Khoa học máy tính",
+    "text": "Máy tính đầu tiên ENIAC sử dụng linh kiện nào trong số các linh kiện sau?",
+    "options": [
+      "Transistor lưỡng cực",
+      "Transistor trường",
+      "Đèn điện tử",
+      "IC bán dẫn"
+    ],
+    "key": "C",
+    "x": "A",
+    "source": "VMLU 1.5/dev/12-0002"
+  },
+  {
+    "id": "23-0003",
+    "category": "Địa lý",
+    "text": "Hoạt động kinh tế chủ yếu của các dân tộc miền núi là:",
+    "options": [
+      "Sản xuất công nghiệp, thương mại",
+      "Sản xuất lương thực, cây công nghiệp",
+      "Trồng cây công nghiệp hàng năm, đánh bắt nuôi trồng thủy sản",
+      "Nghề rừng, trồng cây công nghiệp lâu năm, chăn nuôi gia súc"
+    ],
+    "key": "D",
+    "x": "C",
+    "source": "VMLU 1.5/dev/23-0003"
+  },
+  {
+    "id": "32-0001",
+    "category": "Lịch sử",
+    "text": "Nguyễn Tất Thành ra đi tìm đường cứu nước vào thời gian nào?",
+    "options": [
+      "Ngày 5 – 6 – 1911",
+      "Ngày 6 – 5 – 1911",
+      "Ngày 16 – 6 – 1911",
+      "Ngày 15 – 6 – 1911"
+    ],
+    "key": "A",
+    "x": "B",
+    "source": "VMLU 1.5/dev/32-0001"
+  }
+]
