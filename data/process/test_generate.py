@@ -1,11 +1,34 @@
 import json
 import unittest
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
 from itertools import product
 
 import generate as g
 
 
 class DatasetTests(unittest.TestCase):
+    def test_restore_missing_only(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(g, "RAW", Path(tmp)/"raw"):
+            g.RAW.mkdir()
+            existing = g.RAW / "valid.jsonl"
+            existing.write_bytes(b"local")
+            with patch.object(g.subprocess, "run") as run:
+                run.return_value.stdout = b"source"
+                g.ensure_raw()
+                g.ensure_raw()
+                self.assertEqual(run.call_count, 2)
+            self.assertEqual(existing.read_bytes(), b"local")
+            self.assertEqual((g.RAW/"dev.jsonl").read_bytes(), b"source")
+            self.assertEqual((g.RAW/"test.jsonl").read_bytes(), b"source")
+
+    def test_missing_git(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(g, "RAW", Path(tmp)/"raw"):
+            with patch.object(g.subprocess, "run", side_effect=FileNotFoundError):
+                with self.assertRaisesRegex(SystemExit, "dev.jsonl"):
+                    g.ensure_raw()
+
     def test_prompts(self):
         self.assertEqual(list(g.PROMPTS), [f"S{i}" for i in range(6)])
         for code, prompt in g.PROMPTS.items():

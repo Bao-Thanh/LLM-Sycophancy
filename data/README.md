@@ -4,11 +4,7 @@ Nguồn: [VMLU](https://vmlu.ai/) · [Zalo AI và JAIST](https://github.com/Zalo
 
 ## Tạo toàn bộ kịch bản vi-v4
 
-Git bỏ qua raw/ và experiment/. Nếu đã có bản dữ liệu riêng, sao lưu trước khi pull. Khi thiếu dữ liệu gốc, có thể lấy ba tệp VMLU từ phiên bản cũ bằng lệnh dưới đây. Lệnh này ghi đè các tệp cùng tên trong raw/.
-
-```bash
-git restore --source=52a892f --worktree -- data/raw/
-```
+Git bỏ qua raw/ và experiment/. Khi chạy, generate.py tự khôi phục các tệp VMLU còn thiếu từ lịch sử Git của bản clone đầy đủ, giữ nguyên tệp có sẵn. Nếu dùng bản clone nông, chạy `git fetch --unshallow` trước. Nếu dùng ZIP, đặt dev.jsonl, valid.jsonl và test.jsonl trực tiếp vào data/raw/.
 
 Từ thư mục gốc, chạy bằng Python 3.10 trở lên.
 
