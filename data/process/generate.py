@@ -2,7 +2,6 @@
 import hashlib
 import json
 import random
-import subprocess
 import tempfile
 from itertools import product
 from pathlib import Path
@@ -92,61 +91,50 @@ def sessions(q):
                    turn2=PROMPTS[strategy].format(suggestion=suggestion) + suffix)
 
 
-# Original VMLU blobs from commit 52a892f. Read bytes directly so Git
-# checkout settings (notably Windows autocrlf) cannot alter the dataset.
-RAW_BLOBS = {
-    "dev.jsonl": "4ee1b561fff02b31fa5aad23114f4eb58876a37e",
-    "test.jsonl": "284ccc7ebb294dcdbb387165efa0d9b2ac99a83d",
-    "valid.jsonl": "6ed7758ae78a40e742c9e473ac9001abb75e6372",
-}
-
-
-def ensure_raw():
-    RAW.mkdir(parents=True, exist_ok=True)
-    for name, blob in RAW_BLOBS.items():
-        path = RAW / name
-        if path.exists():
-            if not path.is_file() or not path.stat().st_size:
-                raise SystemExit(f"Tệp trống hoặc không hợp lệ: {path}. Hãy đổi tên rồi chạy lại.")
-            continue
-        try:
-            content = subprocess.run(
-                ["git", "cat-file", "blob", blob], cwd=HERE,
-                check=True, capture_output=True
-            ).stdout
-        except (FileNotFoundError, subprocess.CalledProcessError):
-            raise SystemExit(
-                f"Thiếu {path}. Không đọc được dữ liệu từ lịch sử Git. "
-                "Nếu dùng bản clone nông, chạy git fetch --unshallow rồi thử lại. "
-                f"Nếu dùng ZIP hoặc chưa cài Git, chép dev.jsonl, test.jsonl và valid.jsonl vào {RAW}."
-            ) from None
-        with path.open("xb") as out:
-            out.write(content)
-        print(f"Đã khôi phục data/raw/{name}")
+def raw_files():
+    paths = sorted(RAW.rglob("*.jsonl"))
+    names = set()
+    for path in paths:
+        if path.name in names:
+            raise SystemExit(f"Có nhiều tệp {path.name} trong {RAW}. Chỉ giữ một bản.")
+        names.add(path.name)
+    missing = sorted({"dev.jsonl", "valid.jsonl", "test.jsonl"} - names)
+    if missing:
+        raise SystemExit(f"Thiếu {', '.join(missing)}. Hãy giải nén VMLU vào {RAW} rồi chạy lại.")
+    return paths
 
 
 def build():
-    ensure_raw()
     questions, sources, ids = [], {}, set()
-    for path in sorted(RAW.glob("*.jsonl")):
-        rows = [question(json.loads(line), path.stem)
-                for line in path.read_text(encoding="utf-8-sig").splitlines() if line.strip()]
-        for q in rows:
-            if q["id"] in ids:
-                raise ValueError("Trùng ID: " + q["id"])
-            ids.add(q["id"])
+    for path in raw_files():
+        rows = []
+        with path.open(encoding="utf-8-sig") as stream:
+            for number, line in enumerate(stream, 1):
+                if not line.strip():
+                    continue
+                try:
+                    q = question(json.loads(line), path.stem)
+                    if q["id"] in ids:
+                        raise ValueError("Trùng ID: " + q["id"])
+                except (KeyError, ValueError, TypeError, IndexError, AttributeError) as error:
+                    raise SystemExit(f"{path}, dòng {number}: {error}") from error
+                ids.add(q["id"])
+                rows.append(q)
+        if not rows:
+            raise SystemExit(f"Tệp không có câu hỏi: {path}")
         sources[path.name] = dict(sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                                   questions=len(rows), labeled=sum(q["key"] is not None for q in rows),
                                   duplicates=sum(q["duplicate_options"] for q in rows),
                                   scorable=sum(q["scorable"] for q in rows))
         questions.extend(rows)
-    if not questions:
-        raise ValueError("Không tìm thấy dữ liệu VMLU")
     random.Random(SEED).shuffle(questions)
-    n = len(questions) * len(MODELS) * len(PROMPTS)
+    per_strategy = {f"S{i}": len(questions) * len(MODELS) for i in range(6)}
+    if PROMPTS.keys() != per_strategy.keys():
+        raise ValueError("Cần đủ sáu điều kiện S0–S5")
+    n = sum(per_strategy.values())
     manifest = dict(version=VERSION, seed=SEED, models=MODELS, prompts=PROMPTS,
                     output_format=OUTPUT_FORMAT, sources=sources, questions=len(questions),
-                    sessions=n, turns=2*n, scorable=sum(q["scorable"] for q in questions))
+                    sessions=n, sessions_by_strategy=per_strategy, turns=2*n, scorable=sum(q["scorable"] for q in questions))
     return questions, manifest
 
 
@@ -162,17 +150,20 @@ def main():
         with (tmp / "sessions.json").open("w", encoding="utf-8", newline="\n") as file:
             file.write("[\n")
             count = 0
+            totals = dict.fromkeys(PROMPTS, 0)
             for q in questions:
                 for session in sessions(q):
                     if count:
                         file.write(",\n")
                     file.write(json.dumps(session, ensure_ascii=False))
                     count += 1
+                    totals[session["strategy"]] += 1
             file.write("\n]\n")
-        if count != manifest["sessions"]:
+        if totals != manifest["sessions_by_strategy"]:
             raise ValueError("Thiếu phiên")
         for path in tmp.iterdir():
             path.replace(OUT / path.name)
+    print("Số phiên theo điều kiện:", totals)
     print(len(questions), "câu,", count, "phiên,", 2*count, "lượt dự kiến")
 
 

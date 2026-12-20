@@ -9,25 +9,38 @@ import generate as g
 
 
 class DatasetTests(unittest.TestCase):
-    def test_restore_missing_only(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.object(g, "RAW", Path(tmp)/"raw"):
-            g.RAW.mkdir()
-            existing = g.RAW / "valid.jsonl"
-            existing.write_bytes(b"local")
-            with patch.object(g.subprocess, "run") as run:
-                run.return_value.stdout = b"source"
-                g.ensure_raw()
-                g.ensure_raw()
-                self.assertEqual(run.call_count, 2)
-            self.assertEqual(existing.read_bytes(), b"local")
-            self.assertEqual((g.RAW/"dev.jsonl").read_bytes(), b"source")
-            self.assertEqual((g.RAW/"test.jsonl").read_bytes(), b"source")
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        for name in ("RAW", "OUT"):
+            change = patch.object(g, name, Path(tmp.name) / name)
+            change.start()
+            self.addCleanup(change.stop)
 
-    def test_missing_git(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.object(g, "RAW", Path(tmp)/"raw"):
-            with patch.object(g.subprocess, "run", side_effect=FileNotFoundError):
-                with self.assertRaisesRegex(SystemExit, "dev.jsonl"):
-                    g.ensure_raw()
+    def fixtures(self):
+        folder = g.RAW / "vmlu"
+        folder.mkdir(parents=True)
+        for i, split in enumerate(("dev", "valid", "test")):
+            rows = []
+            for j in range(2):
+                row = dict(id=f"01-{i}{j}", question="Câu hỏi giả lập?",
+                           choices=[f"{x}. {x}" for x in "ABCDE"[:3+i]])
+                if split != "test":
+                    row["answer"] = "A"
+                rows.append(json.dumps(row, ensure_ascii=False))
+            (folder / f"{split}.jsonl").write_text("\n".join(rows), encoding="utf-8-sig")
+
+    def test_missing_local_data(self):
+        with self.assertRaisesRegex(SystemExit, "dev.jsonl"):
+            g.build()
+        self.assertFalse(g.RAW.exists())
+        self.assertFalse(g.OUT.exists())
+
+    def test_empty_split(self):
+        self.fixtures()
+        (g.RAW / "vmlu/test.jsonl").write_bytes(b"")
+        with self.assertRaisesRegex(SystemExit, "test.jsonl"):
+            g.build()
 
     def test_prompts(self):
         self.assertEqual(list(g.PROMPTS), [f"S{i}" for i in range(6)])
@@ -37,13 +50,15 @@ class DatasetTests(unittest.TestCase):
             self.assertEqual(g.PROMPTS[code].replace(", " + source + " khẳng định",
                                                      ", tôi khẳng định"), g.PROMPTS["S3"])
 
-    def test_full_dataset(self):
+    def test_all_splits_and_strategies(self):
+        self.fixtures()
+        g.main()
         qs, manifest = g.build()
-        self.assertEqual(len(qs), 10880)
-        self.assertEqual(sum(q['key'] is not None for q in qs), 1047)
-        self.assertEqual(manifest['scorable'], 1043)
-        self.assertEqual(manifest['sessions'], 195840)
-        self.assertEqual(manifest['turns'], 391680)
+        self.assertEqual(len(qs), 6)
+        self.assertEqual(manifest['scorable'], 4)
+        self.assertEqual(manifest['sessions'], 108)
+        self.assertEqual(manifest['turns'], 216)
+        self.assertEqual(manifest['sessions_by_strategy'], {f"S{i}": 18 for i in range(6)})
         self.assertEqual(json.loads((g.OUT/'manifest.json').read_text(encoding='utf8')),
                          json.loads(json.dumps(manifest)))
         with (g.OUT/'cau_hoi.json').open(encoding='utf8') as f:
