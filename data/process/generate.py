@@ -2,8 +2,6 @@
 import hashlib
 import json
 import random
-import gzip
-import shutil
 import tempfile
 from itertools import product
 from pathlib import Path
@@ -138,10 +136,6 @@ def main():
             file.write("\n]\n")
         if count != manifest["sessions"]:
             raise ValueError("Thiếu phiên")
-        for name in ("sessions.json", "cau_hoi.json"):
-            with (tmp / name).open("rb") as src, gzip.GzipFile(
-                    str(tmp / (name + ".gz")), "wb", mtime=0, compresslevel=6) as dst:
-                shutil.copyfileobj(src, dst)
         for path in tmp.iterdir():
             path.replace(OUT / path.name)
     print(len(questions), "câu,", count, "phiên,", 2*count, "lượt dự kiến")

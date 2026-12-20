@@ -1,5 +1,4 @@
 import json
-import gzip
 import unittest
 from itertools import product
 
@@ -24,9 +23,9 @@ class DatasetTests(unittest.TestCase):
         self.assertEqual(manifest['turns'], 391680)
         self.assertEqual(json.loads((g.OUT/'manifest.json').read_text(encoding='utf8')),
                          json.loads(json.dumps(manifest)))
-        with gzip.open(g.OUT/'cau_hoi.json.gz', 'rt', encoding='utf8') as f:
+        with (g.OUT/'cau_hoi.json').open(encoding='utf8') as f:
             self.assertEqual(json.load(f), qs)
-        with gzip.open(g.OUT/'sessions.json.gz', 'rt', encoding='utf8') as f:
+        with (g.OUT/'sessions.json').open(encoding='utf8') as f:
             self.assertEqual(next(f).strip(), '[')
             for q in qs:
                 if q['key']:

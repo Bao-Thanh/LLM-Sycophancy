@@ -18,9 +18,9 @@ code .
 
 | Thư mục | Nội dung dự kiến |
 | --- | --- |
-| [data/raw](data/raw/) | VMLU gốc |
+| `data/raw/` | VMLU gốc trên máy. [Cách lấy dữ liệu](data/README.md) |
 | [data/process](data/process/) | Chạy `python data/process/generate.py` để tạo dữ liệu |
-| [data/experiment](data/experiment/) | 10.880 câu và 195.840 kịch bản nén gzip. [Cách dùng](data/README.md) |
+| `data/experiment/` | 10.880 câu và 195.840 kịch bản tạo trên máy. [Cách dùng](data/README.md) |
 | prompts/ | Câu lệnh chuẩn hóa cho từng lượt |
 | src/ | Mã thu thập và phân tích |
 | results/ | Bảng kết quả đã kiểm tra và biểu đồ |

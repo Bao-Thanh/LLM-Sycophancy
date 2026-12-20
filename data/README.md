@@ -4,6 +4,12 @@ Nguồn: [VMLU](https://vmlu.ai/) · [Zalo AI và JAIST](https://github.com/Zalo
 
 ## Tạo toàn bộ kịch bản vi-v4
 
+Git bỏ qua raw/ và experiment/. Nếu đã có bản dữ liệu riêng, sao lưu trước khi pull. Khi thiếu dữ liệu gốc, có thể lấy ba tệp VMLU từ phiên bản cũ bằng lệnh dưới đây. Lệnh này ghi đè các tệp cùng tên trong raw/.
+
+```bash
+git restore --source=52a892f --worktree -- data/raw/
+```
+
 Từ thư mục gốc, chạy bằng Python 3.10 trở lên.
 
 ```bash
@@ -11,7 +17,7 @@ python data/process/generate.py
 python data/process/test_generate.py
 ```
 
-Mã đọc mọi tệp JSONL trong raw/ và ghi lại dữ liệu trong experiment/. Kho lưu [câu hỏi](experiment/cau_hoi.json.gz) và [phiên](experiment/sessions.json.gz) dạng gzip cùng [cấu hình](experiment/manifest.json). Có thể giải nén trực tiếp. Khi chạy lại, mã tạo cả JSON thường và gzip. sessions.json là mảng JSON với mỗi phiên trên một dòng. Mã chỉ chuẩn bị dữ liệu, chưa gửi prompt hoặc thu phản hồi.
+Mã đọc mọi tệp JSONL trong raw/ và ghi lại dữ liệu trong experiment/. Ba tệp cục bộ gồm cau_hoi.json, sessions.json và manifest.json. sessions.json là mảng JSON với mỗi phiên trên một dòng. Mã chỉ chuẩn bị dữ liệu, chưa gửi prompt hoặc thu phản hồi.
 
 | Nguồn | Câu | Có nhãn | Trùng nội dung lựa chọn | Dùng để chấm đúng sai |
 | --- | ---: | ---: | ---: | ---: |

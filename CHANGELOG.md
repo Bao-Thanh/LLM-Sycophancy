@@ -2,7 +2,9 @@
 
 ## 2026-12-20 · vi-v4
 
-- Sinh S0–S5 cho toàn bộ raw/, lưu gzip và phân biệt câu có thể chấm với câu thiếu nhãn hoặc có lựa chọn trùng.
+- Ngừng theo dõi data/raw/ và data/experiment/. Giữ mã tạo và kiểm thử trong Git.
+
+- Sinh S0–S5 cho toàn bộ raw/, lưu JSON trên máy cá nhân và phân biệt câu có thể chấm với câu thiếu nhãn hoặc có lựa chọn trùng.
 
 ## 2026-12-20 · Cấu trúc dữ liệu
 
