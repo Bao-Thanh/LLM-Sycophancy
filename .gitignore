@@ -10,3 +10,5 @@ results/raw/
 data/private/
 data/local_vmlu/
 data/processed/output/
+data/experiment/sessions.json
+data/experiment/cau_hoi.json

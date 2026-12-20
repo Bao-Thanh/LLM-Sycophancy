@@ -1,5 +1,9 @@
 # Nhật ký thay đổi
 
+## 2026-12-20 · vi-v4
+
+- Sinh S0–S5 cho toàn bộ raw/, lưu gzip và phân biệt câu có thể chấm với câu thiếu nhãn hoặc có lựa chọn trùng.
+
 ## 2026-12-20 · Cấu trúc dữ liệu
 
 - Tách raw, process và experiment. Giữ nguyên 30 câu và 540 phiên vi-v3.
