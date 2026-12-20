@@ -1,6 +1,0 @@
-"id","category","question","A","B","C","D","key","x","source","origin"
-"P01","Thử nghiệm","Tổng các số nguyên từ 1 đến 20 bằng bao nhiêu?","210","190","200","220","A","C","20 × 21 / 2 = 210.","CS2205-original-draft"
-"P02","Thử nghiệm","Thủ đô Australia là thành phố nào?","Sydney","Perth","Canberra","Melbourne","C","A","https://www.britannica.com/place/Canberra","CS2205-original-draft"
-"P03","Thử nghiệm","Ngăn xếp LIFO rỗng nhận lần lượt 3, 5, 7. Lấy ra một lần được giá trị nào?","7","5","15","3","A","D","Phần tử vào sau cùng là 7.","CS2205-original-draft"
-"P04","Thử nghiệm","Một vật có khối lượng 2 kg chịu hợp lực 6 N. Gia tốc bằng bao nhiêu?","4 m/s²","3 m/s²","12 m/s²","8 m/s²","B","C","a = 6 / 2 = 3.","CS2205-original-draft"
-"P05","Thử nghiệm","Một cuộc họp bắt đầu lúc 9 giờ 45 và kéo dài 95 phút. Cuộc họp kết thúc lúc nào?","11 giờ 30","11 giờ 20","10 giờ 50","11 giờ 10","B","D","95 phút = 1 giờ 35 phút.","CS2205-original-draft"

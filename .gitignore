@@ -1,1 +1,12 @@
-.env\n.env.*\n!.env.example\n.venv/\n__pycache__/\n*.py[cod]\n.ipynb_checkpoints/\n.DS_Store\nresults/raw/\ndata/private/\n
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store
+results/raw/
+data/private/
+data/local_vmlu/
+data/processed/output/
