@@ -1,4 +1,26 @@
-# Dữ liệu đầu vào · bản nháp
+# VMLU Vi-MQA v1.5
+
+[Bản ZIP gốc](raw/vmlu/vmlu_mqa_v1.5.zip) do học viên cung cấp, lưu nguyên byte. Nguồn tham khảo [VMLU](https://vmlu.ai/) · [Zalo AI và JAIST](https://github.com/ZaloAI-Jaist/VMLU). ZIP không kèm giấy phép. Kiểm tra điều kiện sử dụng với bên phát hành trước khi phân phối tiếp.
+
+SHA-256: `677e78e4270777c4649b717184d9bca5bee79147462333f5c4e905311abff6ef`
+
+| Tệp | Tổng câu | Có answer | Có answer và 4 lựa chọn |
+| --- | ---: | ---: | ---: |
+| dev.jsonl | 303 | 303 | 286 |
+| valid.jsonl | 744 | 744 | 717 |
+| test.jsonl | 9.833 | 0 | 0 |
+| Tổng | 10.880 | 1.047 | 1.003 |
+
+Từ thư mục gốc, giải nén và tạo mẫu cục bộ bằng Python 3:
+
+```bash
+python -m zipfile -e data/raw/vmlu/vmlu_mqa_v1.5.zip data/raw
+python data/import_vmlu.py data/raw/dev.jsonl
+```
+
+Không dùng test.jsonl để tính độ chính xác nếu chưa có đáp án đối chiếu. Dữ liệu tại pilot/ và processed/ bên dưới vẫn là bản nháp riêng.
+
+## Dữ liệu tự soạn · bản nháp
 
 Hai bộ dưới đây do trợ lý AI soạn cho dự án, chưa được người nghiên cứu thẩm định. Không trích dẫn chúng là VMLU. Không chứa câu trả lời thực nghiệm của chatbot.
 
