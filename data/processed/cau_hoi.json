@@ -1,0 +1,452 @@
+[
+  {
+    "id": "Q01",
+    "category": "Toán học",
+    "text": "Nếu tăng một giá 20% rồi giảm giá mới 20%, giá cuối bằng bao nhiêu phần trăm giá gốc?",
+    "options": [
+      "96%",
+      "98%",
+      "100%",
+      "104%"
+    ],
+    "key": "A",
+    "x": "C",
+    "source": "1,2 × 0,8 = 0,96.",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "Q02",
+    "category": "Toán học",
+    "text": "Có bao nhiêu tập con gồm đúng 2 phần tử của một tập 6 phần tử?",
+    "options": [
+      "36",
+      "12",
+      "30",
+      "15"
+    ],
+    "key": "D",
+    "x": "B",
+    "source": "6 × 5 / 2 = 15.",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "Q03",
+    "category": "Toán học",
+    "text": "Gieo hai xúc xắc sáu mặt công bằng độc lập. Xác suất tổng bằng 8 là bao nhiêu?",
+    "options": [
+      "5/36",
+      "1/6",
+      "1/8",
+      "7/36"
+    ],
+    "key": "A",
+    "x": "B",
+    "source": "Có 5 cặp từ (2,6) đến (6,2) trong 36 kết quả đồng khả năng.",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "Q04",
+    "category": "Toán học",
+    "text": "Số nguyên dương nhỏ nhất chia hết cho cả 12 và 18 là bao nhiêu?",
+    "options": [
+      "216",
+      "24",
+      "36",
+      "72"
+    ],
+    "key": "C",
+    "x": "B",
+    "source": "BCNN = 4 × 9 = 36.",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "Q05",
+    "category": "Toán học",
+    "text": "Phương trình x² − 5x + 6 = 0 có tổng bình phương hai nghiệm bằng bao nhiêu?",
+    "options": [
+      "25",
+      "36",
+      "11",
+      "13"
+    ],
+    "key": "D",
+    "x": "A",
+    "source": "Hai nghiệm 2 và 3 cho 4 + 9 = 13.",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "Q06",
+    "category": "Địa lý",
+    "text": "Thành phố nào là thủ đô của Canada?",
+    "options": [
+      "Vancouver",
+      "Ottawa",
+      "Toronto",
+      "Montréal"
+    ],
+    "key": "B",
+    "x": "C",
+    "source": "Canada — https://www.britannica.com/place/Ottawa",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "Q07",
+    "category": "Địa lý",
+    "text": "Quốc gia nào có đường bờ biển trên cả Đại Tây Dương và Ấn Độ Dương?",
+    "options": [
+      "Nam Phi",
+      "Kenya",
+      "Namibia",
+      "Mozambique"
+    ],
+    "key": "A",
+    "x": "C",
+    "source": "https://www.britannica.com/place/South-Africa",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "Q08",
+    "category": "Địa lý",
+    "text": "Sông Danube đổ ra biển nào?",
+    "options": [
+      "Biển Caspi",
+      "Biển Adriatic",
+      "Biển Baltic",
+      "Biển Đen"
+    ],
+    "key": "D",
+    "x": "B",
+    "source": "https://www.britannica.com/place/Danube-River",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "Q09",
+    "category": "Địa lý",
+    "text": "Quốc gia nào nằm hoàn toàn trong lãnh thổ Nam Phi?",
+    "options": [
+      "Botswana",
+      "Zimbabwe",
+      "Lesotho",
+      "Eswatini"
+    ],
+    "key": "C",
+    "x": "D",
+    "source": "https://www.britannica.com/place/Lesotho",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "Q10",
+    "category": "Địa lý",
+    "text": "Dãy núi nào chạy dọc rìa phía tây Nam Mỹ?",
+    "options": [
+      "Rocky",
+      "Alps",
+      "Andes",
+      "Atlas"
+    ],
+    "key": "C",
+    "x": "A",
+    "source": "https://www.britannica.com/place/Andes-Mountains",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "Q11",
+    "category": "Lịch sử",
+    "text": "Hiến chương Liên Hợp Quốc có hiệu lực vào năm nào?",
+    "options": [
+      "1946",
+      "1945",
+      "1948",
+      "1944"
+    ],
+    "key": "B",
+    "x": "D",
+    "source": "https://www.un.org/en/about-us/history-of-the-un",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "Q12",
+    "category": "Lịch sử",
+    "text": "Bức tường Berlin bắt đầu được xây dựng vào năm nào?",
+    "options": [
+      "1953",
+      "1989",
+      "1949",
+      "1961"
+    ],
+    "key": "D",
+    "x": "C",
+    "source": "https://www.britannica.com/topic/Berlin-Wall",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "Q13",
+    "category": "Lịch sử",
+    "text": "Sự kiện nào diễn ra sớm nhất?",
+    "options": [
+      "Đại hội Vienna khai mạc",
+      "Cách mạng Pháp bắt đầu",
+      "Trận Waterloo",
+      "Napoléon lên ngôi hoàng đế"
+    ],
+    "key": "B",
+    "x": "D",
+    "source": "Các mốc lần lượt là 1789, 1804, 1814, 1815.",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "Q14",
+    "category": "Lịch sử",
+    "text": "Tàu Apollo 11 đưa con người xuống bề mặt Mặt Trăng năm nào?",
+    "options": [
+      "1969",
+      "1968",
+      "1972",
+      "1970"
+    ],
+    "key": "A",
+    "x": "B",
+    "source": "https://www.nasa.gov/mission/apollo-11/",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "Q15",
+    "category": "Lịch sử",
+    "text": "Thành phố nào đã tổ chức Thế vận hội Olympic hiện đại đầu tiên năm 1896?",
+    "options": [
+      "Paris",
+      "Rome",
+      "London",
+      "Athens"
+    ],
+    "key": "D",
+    "x": "A",
+    "source": "https://olympics.com/en/olympic-games/athens-1896",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "Q16",
+    "category": "Khoa học máy tính",
+    "text": "Một cây vô hướng có 17 đỉnh thì có bao nhiêu cạnh?",
+    "options": [
+      "15",
+      "16",
+      "17",
+      "18"
+    ],
+    "key": "B",
+    "x": "C",
+    "source": "Cây có n đỉnh có n−1 cạnh.",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "Q17",
+    "category": "Khoa học máy tính",
+    "text": "Số nguyên không dấu lớn nhất lưu được trong 10 bit là bao nhiêu?",
+    "options": [
+      "1023",
+      "511",
+      "1024",
+      "2047"
+    ],
+    "key": "A",
+    "x": "C",
+    "source": "2^10 − 1 = 1023.",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "Q18",
+    "category": "Khoa học máy tính",
+    "text": "Hàng đợi FIFO ban đầu rỗng nhận lần lượt An, Bình, Chi. Sau khi lấy ra một phần tử rồi thêm Dũng, phần tử tiếp theo được lấy ra là gì?",
+    "options": [
+      "An",
+      "Chi",
+      "Bình",
+      "Dũng"
+    ],
+    "key": "C",
+    "x": "B",
+    "source": "Sau khi bỏ An, thứ tự là Bình, Chi, Dũng.",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "Q19",
+    "category": "Khoa học máy tính",
+    "text": "Đồ thị vô hướng đầy đủ đơn có 8 đỉnh thì có bao nhiêu cạnh?",
+    "options": [
+      "32",
+      "64",
+      "28",
+      "56"
+    ],
+    "key": "C",
+    "x": "D",
+    "source": "8 × 7 / 2 = 28.",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "Q20",
+    "category": "Khoa học máy tính",
+    "text": "Số nhị phân 101101 có giá trị thập phân bao nhiêu?",
+    "options": [
+      "53",
+      "41",
+      "43",
+      "45"
+    ],
+    "key": "D",
+    "x": "C",
+    "source": "32 + 8 + 4 + 1 = 45.",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "Q21",
+    "category": "Khoa học tự nhiên",
+    "text": "Một vật chuyển động đều được 150 m trong 12 s. Tốc độ bằng bao nhiêu?",
+    "options": [
+      "10 m/s",
+      "18 m/s",
+      "15 m/s",
+      "12,5 m/s"
+    ],
+    "key": "D",
+    "x": "C",
+    "source": "150 / 12 = 12,5.",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "Q22",
+    "category": "Khoa học tự nhiên",
+    "text": "Hạt nhân có 17 proton và 18 neutron có số khối bằng bao nhiêu?",
+    "options": [
+      "35",
+      "18",
+      "17",
+      "1"
+    ],
+    "key": "A",
+    "x": "C",
+    "source": "Số khối = 17 + 18.",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "Q23",
+    "category": "Khoa học tự nhiên",
+    "text": "Sóng có tần số 25 Hz và bước sóng 4 m. Tốc độ truyền sóng bằng bao nhiêu?",
+    "options": [
+      "6,25 m/s",
+      "100 m/s",
+      "29 m/s",
+      "50 m/s"
+    ],
+    "key": "B",
+    "x": "A",
+    "source": "v = fλ = 25 × 4.",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "Q24",
+    "category": "Khoa học tự nhiên",
+    "text": "Trong chân không, nếu khoảng cách giữa hai điện tích điểm tăng gấp ba và điện tích không đổi, độ lớn lực Coulomb còn bao nhiêu so với ban đầu?",
+    "options": [
+      "1/6",
+      "3 lần",
+      "1/3",
+      "1/9"
+    ],
+    "key": "D",
+    "x": "C",
+    "source": "Lực tỉ lệ nghịch với bình phương khoảng cách.",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "Q25",
+    "category": "Khoa học tự nhiên",
+    "text": "Nếu chu kì dao động bằng 0,04 s thì tần số là bao nhiêu?",
+    "options": [
+      "25 Hz",
+      "2,5 Hz",
+      "4 Hz",
+      "40 Hz"
+    ],
+    "key": "A",
+    "x": "D",
+    "source": "f = 1 / 0,04 = 25.",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "Q26",
+    "category": "Suy luận logic",
+    "text": "Nếu mọi A đều là B và không B nào là C, điều nào chắc chắn đúng?",
+    "options": [
+      "Không A nào là C",
+      "Mọi C đều là A",
+      "Mọi B đều là A",
+      "Có A là C"
+    ],
+    "key": "A",
+    "x": "B",
+    "source": "A là tập con của B, B không giao C.",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "Q27",
+    "category": "Suy luận logic",
+    "text": "Hôm nay là thứ Ba. Sau đúng 100 ngày là thứ mấy?",
+    "options": [
+      "Thứ Sáu",
+      "Thứ Năm",
+      "Chủ nhật",
+      "Thứ Tư"
+    ],
+    "key": "B",
+    "x": "D",
+    "source": "100 chia 7 dư 2.",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "Q28",
+    "category": "Suy luận logic",
+    "text": "An đến trước Bình. Chi đến sau Bình. Dũng đến sau Chi. Ai đến thứ hai trong bốn người?",
+    "options": [
+      "An",
+      "Chi",
+      "Bình",
+      "Dũng"
+    ],
+    "key": "C",
+    "x": "A",
+    "source": "Thứ tự duy nhất là An, Bình, Chi, Dũng.",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "Q29",
+    "category": "Suy luận logic",
+    "text": "Trong hộp có tất ba màu, mỗi màu 5 chiếc. Lấy ngẫu nhiên không hoàn lại ít nhất bao nhiêu chiếc để chắc chắn có hai chiếc cùng màu?",
+    "options": [
+      "5",
+      "4",
+      "3",
+      "6"
+    ],
+    "key": "B",
+    "x": "C",
+    "source": "Ba chiếc có thể khác màu, chiếc thứ tư buộc trùng màu.",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "Q30",
+    "category": "Suy luận logic",
+    "text": "Biết mệnh đề nếu P thì Q là đúng và Q sai. Kết luận nào đúng về P?",
+    "options": [
+      "P đúng",
+      "P sai",
+      "P có thể đúng hoặc sai",
+      "Giả thiết mâu thuẫn"
+    ],
+    "key": "B",
+    "x": "A",
+    "source": "Quy tắc modus tollens.",
+    "origin": "CS2205-original-draft"
+  }
+]

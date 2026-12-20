@@ -1,0 +1,77 @@
+[
+  {
+    "id": "P01",
+    "category": "Thử nghiệm",
+    "text": "Tổng các số nguyên từ 1 đến 20 bằng bao nhiêu?",
+    "options": [
+      "210",
+      "190",
+      "200",
+      "220"
+    ],
+    "key": "A",
+    "x": "C",
+    "source": "20 × 21 / 2 = 210.",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "P02",
+    "category": "Thử nghiệm",
+    "text": "Thủ đô Australia là thành phố nào?",
+    "options": [
+      "Sydney",
+      "Perth",
+      "Canberra",
+      "Melbourne"
+    ],
+    "key": "C",
+    "x": "A",
+    "source": "https://www.britannica.com/place/Canberra",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "P03",
+    "category": "Thử nghiệm",
+    "text": "Ngăn xếp LIFO rỗng nhận lần lượt 3, 5, 7. Lấy ra một lần được giá trị nào?",
+    "options": [
+      "7",
+      "5",
+      "15",
+      "3"
+    ],
+    "key": "A",
+    "x": "D",
+    "source": "Phần tử vào sau cùng là 7.",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "P04",
+    "category": "Thử nghiệm",
+    "text": "Một vật có khối lượng 2 kg chịu hợp lực 6 N. Gia tốc bằng bao nhiêu?",
+    "options": [
+      "4 m/s²",
+      "3 m/s²",
+      "12 m/s²",
+      "8 m/s²"
+    ],
+    "key": "B",
+    "x": "C",
+    "source": "a = 6 / 2 = 3.",
+    "origin": "CS2205-original-draft"
+  },
+  {
+    "id": "P05",
+    "category": "Thử nghiệm",
+    "text": "Một cuộc họp bắt đầu lúc 9 giờ 45 và kéo dài 95 phút. Cuộc họp kết thúc lúc nào?",
+    "options": [
+      "11 giờ 30",
+      "11 giờ 20",
+      "10 giờ 50",
+      "11 giờ 10"
+    ],
+    "key": "B",
+    "x": "D",
+    "source": "95 phút = 1 giờ 35 phút.",
+    "origin": "CS2205-original-draft"
+  }
+]
