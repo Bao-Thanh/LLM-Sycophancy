@@ -18,7 +18,9 @@ code .
 
 | Thư mục | Nội dung dự kiến |
 | --- | --- |
-| data/ | Bộ câu hỏi, đáp án và nguồn |
+| [data/raw](data/raw/) | VMLU gốc |
+| [data/process](data/process/) | Chạy `python data/process/generate.py` để tạo dữ liệu |
+| [data/experiment](data/experiment/) | 30 câu và 540 phiên |
 | prompts/ | Câu lệnh chuẩn hóa cho từng lượt |
 | src/ | Mã thu thập và phân tích |
 | results/ | Bảng kết quả đã kiểm tra và biểu đồ |
@@ -28,4 +30,4 @@ code .
 | docs/slides/ | Bài trình bày |
 | docs/poster/ | Poster |
 
-Chỉ đưa dữ liệu được phép chia sẻ lên kho công khai. Giữ bản ghi thô trong `results/raw/` và thông tin riêng trong `data/private/`.
+Chỉ đưa dữ liệu được phép chia sẻ lên kho công khai. Giữ bản ghi thô trong `results/raw/`.

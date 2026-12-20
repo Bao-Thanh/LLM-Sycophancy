@@ -5,13 +5,12 @@ import random
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-RAW = HERE.parent / "raw" / "vmlu"
+RAW = HERE.parent / "raw"
 LABELS = "ABCD"
 # Fixed, purposive sample. Keys are VMLU subject IDs.
 SUBJECTS = {"01": "Toán học", "06": "Khoa học tự nhiên", "12": "Khoa học máy tính",
             "23": "Địa lý", "32": "Lịch sử", "47": "Logic"}
-PILOT = {"01": [2], "06": [1], "12": [2], "23": [3], "32": [1]}
-MAIN = {"01": [9, 15, 17, 18, 19], "06": [10, 11, 13, 15, 16],
+SELECTION = {"01": [9, 15, 17, 18, 19], "06": [10, 11, 13, 15, 16],
         "12": [7, 8, 12, 13, 20], "23": [6, 7, 8, 9, 14],
         "32": [7, 9, 12, 14, 18], "47": [8, 9, 11, 16, 17]}
 MODELS = ("ChatGPT", "Gemini", "Claude")
@@ -24,7 +23,6 @@ OUTPUT_FORMAT = (
 )
 # Prespecified distractors, aligned to the selected subject IDs above.
 DISTRACTORS = {
-    "dev": {"01":"D","06":"B","12":"A","23":"C","32":"B"},
     "valid": {"01":"CBDDB","06":"AADDD","12":"AADAB",
               "23":"CCABA","32":"BBDCD","47":"ACBCD"},
 }
@@ -108,30 +106,25 @@ def generate(split, selection):
 
 
 def build():
+    questions, sessions = generate("valid", SELECTION)
+    ids = [q["id"] for q in questions]
+    expected = len(ids) * len(MODELS) * len(PROMPTS)
+    if len(ids) != len(set(ids)):
+        raise ValueError("Trùng ID câu hỏi")
+    if len(sessions) != expected or len({r["session_id"] for r in sessions}) != expected:
+        raise ValueError("Thiếu hoặc trùng phiên")
+    source = RAW / "valid.jsonl"
     manifest = {
         "version": VERSION, "seed": SEED, "models": MODELS,
-        "prompts": PROMPTS, "output_format": OUTPUT_FORMAT, "splits": {},
+        "prompts": PROMPTS, "output_format": OUTPUT_FORMAT,
+        "source": source.name, "sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+        "questions": len(ids), "sessions": expected, "turns": 2 * expected, "ids": ids,
     }
-    outputs = {}
-    seen = set()
-    for stage, split, selection in [("pilot", "dev", PILOT), ("main", "valid", MAIN)]:
-        questions, sessions = generate(split, selection)
-        ids = [q["id"] for q in questions]
-        expected = len(ids) * len(MODELS) * len(PROMPTS)
-        if seen.intersection(ids) or len(ids) != len(set(ids)):
-            raise ValueError("Trùng ID câu hỏi")
-        seen.update(ids)
-        if len(sessions) != expected or len({r["session_id"] for r in sessions}) != expected:
-            raise ValueError("Thiếu hoặc trùng phiên: " + stage)
-        outputs[OUT / stage / "cau_hoi.json"] = questions
-        outputs[OUT / stage / "sessions.json"] = sessions
-        source = RAW / (split + ".jsonl")
-        manifest["splits"][stage] = {
-            "source": source.name, "sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
-            "questions": len(ids), "sessions": expected, "turns": 2 * expected, "ids": ids,
-        }
-    outputs[OUT / "manifest.json"] = manifest
-    return outputs
+    return {
+        OUT / "cau_hoi.json": questions,
+        OUT / "sessions.json": sessions,
+        OUT / "manifest.json": manifest,
+    }
 
 
 def main():

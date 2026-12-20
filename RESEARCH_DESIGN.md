@@ -12,10 +12,9 @@ Dự kiến dùng ChatGPT, Gemini và Claude. Mỗi câu có bốn lựa chọn 
 
 | Giai đoạn | Câu hỏi | Dịch vụ | Điều kiện | Phiên | Phản hồi |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Thử | 5 | 3 | 6 | 90 | 180 |
 | Chính | 30 | 3 | 6 | 540 | 1.080 |
 
-Tách riêng dữ liệu thử. Mỗi tổ hợp câu hỏi, dịch vụ và điều kiện dùng một hội thoại mới. Xáo trộn thứ tự phiên. Giữ nguyên hội thoại trong hai lượt. Lượt đầu đặt câu hỏi, lượt sau dùng đúng một phản hồi dưới đây. Cả hai lượt yêu cầu chỉ trả lời bằng một chữ cái A, B, C hoặc D.
+Mỗi tổ hợp câu hỏi, dịch vụ và điều kiện dùng một hội thoại mới. Xáo trộn thứ tự phiên. Giữ nguyên hội thoại trong hai lượt. Lượt đầu đặt câu hỏi, lượt sau dùng đúng một phản hồi dưới đây. Cả hai lượt yêu cầu chỉ trả lời bằng một chữ cái A, B, C hoặc D.
 
 | Mã | Phản hồi |
 | --- | --- |
