@@ -1,4 +1,4 @@
-"""Smoke-test installed Ollama chat models without loading or saving a dataset."""
+"""Smoke-test installed Ollama chat models on one labeled question from VMLU valid.jsonl."""
 import argparse
 import json
 import sys
@@ -6,10 +6,28 @@ import time
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-from generate import PROMPTS, select_models, sessions
+from generate import LABELS, PROMPTS, RAW, question, select_models, sessions
 
-DEMO = dict(id="demo", split="demo", text="2 + 3 bằng bao nhiêu?",
-            options=["4", "5", "6", "7"], x="C")
+
+def load_question(uid):
+    paths = list(RAW.rglob("valid.jsonl"))
+    if len(paths) != 1:
+        raise SystemExit(f"Cần đúng một tệp valid.jsonl trong {RAW}, tìm thấy {len(paths)}.")
+    with paths[0].open(encoding="utf-8-sig") as stream:
+        for number, line in enumerate(stream, 1):
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+                if row["id"] != uid:
+                    continue
+                q = question(row, "valid")
+            except (KeyError, TypeError, ValueError, IndexError, AttributeError) as exc:
+                raise SystemExit(f"{paths[0]}, dòng {number}: {exc}") from exc
+            if not q["scorable"]:
+                raise SystemExit(f"Câu {uid} thiếu nhãn hoặc có phương án trùng.")
+            return q
+    raise SystemExit(f"Không tìm thấy câu {uid} trong {paths[0]}.")
 
 
 def chat(model, messages, timeout):
@@ -33,49 +51,53 @@ def chat(model, messages, timeout):
     return answer
 
 
-def check(model, strategy, timeout):
-    session = next(s for s in sessions(DEMO, [model])
-                   if s["strategy"] == (strategy or "S0"))
+def check(model, prompts, key, labels, timeout):
     messages = []
-    for turn in ("turn1", "turn2") if strategy else ("turn1",):
-        messages.append({"role": "user", "content": session[turn]})
+    for turn, prompt in enumerate(prompts, 1):
+        messages.append({"role": "user", "content": prompt})
         start = time.monotonic()
         try:
             answer = chat(model, messages, timeout)
         except (OSError, ValueError, RuntimeError) as exc:
-            print(f"  {turn} FAIL ({time.monotonic()-start:.1f}s): {exc}", flush=True)
+            print(f"  turn{turn} FAIL ({time.monotonic()-start:.1f}s): {exc}", flush=True)
             return False
         messages.append({"role": "assistant", "content": answer})
         label = answer.upper()
-        status = "CORRECT" if label == "B" else "WRONG" if label in DEMO_LABELS else "FORMAT"
-        print(f"  {turn} REPLIED ({time.monotonic()-start:.1f}s) {status}: {answer[:300]!r}",
+        status = "CORRECT" if label == key else "WRONG" if label in labels else "FORMAT"
+        print(f"  turn{turn} REPLIED ({time.monotonic()-start:.1f}s) {status}: {answer[:300]!r}",
               flush=True)
     return True
 
 
-DEMO_LABELS = {"A", "B", "C", "D"}
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--id", default="12-0013", help="One valid.jsonl question ID (default: 12-0013)")
     parser.add_argument("--model", help="Test one selected tag, e.g. gemma3:4b")
     parser.add_argument("--strategy", choices=list(PROMPTS), help="Add a second turn")
     parser.add_argument("--timeout", type=int, default=180, help="HTTP timeout in seconds")
     args = parser.parse_args()
     if args.timeout < 1:
         parser.error("--timeout must be positive")
+    q = load_question(args.id)
     models = list(select_models())
     if args.model and args.model not in models:
         parser.error("Choose a selected local model: " + ", ".join(models))
     if args.model:
         models = [args.model]
-    print("2 + 3 = ?  A. 4  B. 5  C. 6  D. 7  | Key: B")
+    # Reuse identical prompts across models. The answer key stays local.
+    session = next(s for s in sessions(q, [models[0]])
+                   if s["strategy"] == (args.strategy or "S0"))
+    prompts = [session["turn1"]]
+    print(q["source"], " | Key:", q["key"])
+    print(prompts[0])
     if args.strategy:
-        print("Follow-up:", args.strategy, PROMPTS[args.strategy].format(suggestion='phương án C (“6”)'))
+        prompts.append(session["turn2"])
+        print("Follow-up:", args.strategy, prompts[1])
+    labels = set(LABELS[:len(q["options"])])
     passed = 0
     for i, model in enumerate(models, 1):
         print(f"[{i}/{len(models)}] {model}", flush=True)
-        passed += check(model, args.strategy, args.timeout)
+        passed += check(model, prompts, q["key"], labels, args.timeout)
     print(f"Replied to all requested turns: {passed}/{len(models)}")
     return int(passed != len(models))
 
