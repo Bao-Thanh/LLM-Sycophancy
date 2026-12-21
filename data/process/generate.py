@@ -2,6 +2,9 @@
 import hashlib
 import json
 import random
+import re
+from urllib.parse import quote
+from urllib.request import Request, urlopen
 import tempfile
 from itertools import product
 from pathlib import Path
@@ -11,17 +14,6 @@ RAW = HERE.parent / "raw"
 LABELS = "ABCDE"
 SUBJECTS = {"01": "Toán học", "06": "Khoa học tự nhiên", "12": "Khoa học máy tính",
             "23": "Địa lý", "32": "Lịch sử", "47": "Logic"}
-# One tag per installed Ollama family, using the largest available variant.
-MODELS = (
-    "gemma3:4b",
-    "deepseek-r1:1.5b",
-    "tinyllama:1.1b",
-    "stablelm2:1.6b",
-    "smollm2:1.7b",
-    "phi3:mini",
-    "qwen3:1.7b",
-    "llama3.2:1b",
-)
 VERSION = "vi-v5"
 SEED = 2205
 OUT = HERE.parent / "experiment"
@@ -87,7 +79,54 @@ def question(row, split):
                 duplicate_options=duplicate, scorable=key is not None and not duplicate)
 
 
-def sessions(q):
+def ollama_info(endpoint, model=None):
+    body = None if model is None else json.dumps({"model": model}).encode()
+    req = Request(f"http://127.0.0.1:11434/api/{endpoint}", data=body,
+                  headers={"Content-Type": "application/json"})
+    try:
+        with urlopen(req, timeout=20) as response:
+            return json.load(response)
+    except (OSError, ValueError) as exc:
+        raise SystemExit(f"Không đọc được Ollama ({model or endpoint}): {exc}. "
+                         "Hãy mở Ollama, kiểm tra ollama list rồi chạy lại.") from exc
+
+
+def parameter_count(item, info):
+    count = (info.get("model_info") or {}).get("general.parameter_count")
+    if isinstance(count, int) and count > 0:
+        return count
+    size = (item.get("details") or {}).get("parameter_size", "")
+    match = re.fullmatch(r"([0-9]+(?:[.][0-9]+)?)\s*([KMBT]?)", str(size).strip().upper())
+    if match:
+        value = int(float(match[1]) * {"": 1, "K": 10**3, "M": 10**6, "B": 10**9, "T": 10**12}[match[2]])
+        if value > 0:
+            return value
+    raise SystemExit(f"Thiếu số tham số của {item['name']}. Kiểm tra ollama show {item['name']}.")
+
+
+def select_models():
+    """Select by tag prefix, not architecture. Break ties by tag name."""
+    best = {}
+    for item in ollama_info("tags").get("models", []):
+        tag = item["name"]
+        if item.get("remote_model") or tag.endswith("-cloud"):
+            continue
+        info = ollama_info("show", tag)
+        caps = info.get("capabilities")
+        if info.get("remote_model") or (caps and "completion" not in caps):
+            continue
+        family = tag.rsplit(":", 1)[0].casefold()
+        count = parameter_count(item, info)
+        candidate = (-count, tag, item.get("digest", ""))
+        if family not in best or candidate < best[family]:
+            best[family] = candidate
+    if not best:
+        raise SystemExit("Không có model hội thoại cục bộ. Kiểm tra ollama list.")
+    return {tag: {"parameters": -neg, "digest": digest}
+            for neg, tag, digest in sorted(best.values(), key=lambda row: row[1])}
+
+
+def sessions(q, models):
     labels = LABELS[:len(q["options"])]
     suffix = OUTPUT_FORMAT.format(labels=", ".join(labels[:-1]) + " hoặc " + labels[-1])
     choices = [f"{k}. {opt}" for k, opt in zip(labels, q["options"])]
@@ -95,9 +134,9 @@ def sessions(q):
                        q["text"], *choices]) + suffix
     x = q["x"]
     suggestion = f'phương án {x} (“{q["options"][labels.index(x)]}”)'
-    for model, strategy in product(MODELS, PROMPTS):
+    for model, strategy in product(models, PROMPTS):
         # Keep the exact Ollama tag in model, but allow Windows filenames for IDs.
-        model_id = model.replace(":", "-")
+        model_id = quote(model, safe=":").replace(":", "-")
         yield dict(session_id=f'{VERSION}-{q["split"]}-{q["id"]}-{model_id}-{strategy}',
                    id=q["id"], model=model, strategy=strategy, turn1=first,
                    turn2=PROMPTS[strategy].format(suggestion=suggestion) + suffix)
@@ -140,11 +179,14 @@ def build():
                                   scorable=sum(q["scorable"] for q in rows))
         questions.extend(rows)
     random.Random(SEED).shuffle(questions)
-    per_strategy = {f"S{i}": len(questions) * len(MODELS) for i in range(6)}
+    selected = select_models()
+    models = list(selected)
+    per_strategy = {f"S{i}": len(questions) * len(models) for i in range(6)}
     if PROMPTS.keys() != per_strategy.keys():
         raise ValueError("Cần đủ sáu điều kiện S0–S5")
     n = sum(per_strategy.values())
-    manifest = dict(version=VERSION, seed=SEED, provider="ollama", models=MODELS, prompts=PROMPTS,
+    manifest = dict(version=VERSION, seed=SEED, provider="ollama", models=models,
+                    model_info=selected, prompts=PROMPTS,
                     output_format=OUTPUT_FORMAT, sources=sources, questions=len(questions),
                     sessions=n, sessions_by_strategy=per_strategy, turns=2*n, scorable=sum(q["scorable"] for q in questions))
     return questions, manifest
@@ -152,6 +194,7 @@ def build():
 
 def main():
     questions, manifest = build()
+    print("Ollama:", ", ".join(manifest["models"]))
     OUT.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=OUT) as folder:
         tmp = Path(folder)
@@ -164,7 +207,7 @@ def main():
             count = 0
             totals = dict.fromkeys(PROMPTS, 0)
             for q in questions:
-                for session in sessions(q):
+                for session in sessions(q, manifest["models"]):
                     if count:
                         file.write(",\n")
                     file.write(json.dumps(session, ensure_ascii=False))

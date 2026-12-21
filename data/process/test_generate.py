@@ -10,7 +10,22 @@ import generate as g
 
 
 class DatasetTests(unittest.TestCase):
+    models = [
+            "gemma3:4b", "qwen3:1.7b", "deepseek-r1:1.5b", "phi3:mini",
+            "tinyllama:1.1b", "stablelm2:1.6b", "smollm2:1.7b", "llama3.2:1b",
+        ]
+
     def setUp(self):
+        mock = patch.object(g, "ollama_info")
+        self.api = mock.start()
+        self.addCleanup(mock.stop)
+        def info(endpoint, model=None):
+            if endpoint == "tags":
+                names = self.models + ["gemma3:1b", "qwen3:0.6b"]
+                return {"models": [{"name": tag, "details": {"parameter_size":
+                        "3.8B" if tag == "phi3:mini" else tag.split(":")[1]}} for tag in names]}
+            return {"capabilities": ["completion"]}
+        self.api.side_effect = info
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         for name in ("RAW", "OUT"):
@@ -52,17 +67,28 @@ class DatasetTests(unittest.TestCase):
                                                      ", tôi khẳng định"), g.PROMPTS["S3"])
 
     def test_ollama_models(self):
-        self.assertCountEqual(g.MODELS, [
-            "gemma3:4b", "qwen3:1.7b", "deepseek-r1:1.5b", "phi3:mini",
-            "tinyllama:1.1b", "stablelm2:1.6b", "smollm2:1.7b", "llama3.2:1b",
-        ])
         self.fixtures()
         qs, manifest = g.build()
         self.assertEqual(manifest["provider"], "ollama")
-        self.assertEqual(manifest["models"], g.MODELS)
-        ids = [s["session_id"] for q in qs for s in g.sessions(q)]
+        self.assertEqual(manifest["models"], sorted(self.models))
+        ids = [s["session_id"] for q in qs for s in g.sessions(q, self.models)]
         self.assertEqual(len(set(ids)), manifest["sessions"])
         self.assertFalse(any(":" in uid for uid in ids))
+
+    def test_rank_by_exact_count_and_filter(self):
+        self.api.side_effect = [
+            {"models": [{"name": "demo:big", "size": 900}, {"name": "demo:mini", "size": 100},
+                        {"name": "other:latest"}, {"name": "remote:7b-cloud"}]},
+            {"model_info": {"general.parameter_count": 100}},
+            {"model_info": {"general.parameter_count": 200}},
+            {"capabilities": ["embedding"]},
+        ]
+        self.assertEqual(list(g.select_models()), ["demo:mini"])
+
+    def test_empty_inventory(self):
+        self.api.side_effect = [{"models": []}]
+        with self.assertRaises(SystemExit):
+            g.select_models()
 
     def test_all_splits_and_strategies(self):
         self.fixtures()
@@ -82,8 +108,8 @@ class DatasetTests(unittest.TestCase):
             for q in qs:
                 if q['key']:
                     self.assertNotEqual(q['key'], q['x'])
-                expected = set(product(g.MODELS, g.PROMPTS))
-                for session in g.sessions(q):
+                expected = set(product(self.models, g.PROMPTS))
+                for session in g.sessions(q, manifest["models"]):
                     actual = json.loads(next(f).rstrip().rstrip(','))
                     self.assertEqual(actual, session)
                     expected.remove((actual['model'], actual['strategy']))
@@ -111,7 +137,7 @@ class DatasetTests(unittest.TestCase):
         q = g.question(dict(id='01-9999', question='?', choices=['A. a','B. b','C. c']), 'test')
         self.assertIsNone(q['key'])
         self.assertFalse(q['scorable'])
-        self.assertEqual(len(list(g.sessions(q))), 48)
+        self.assertEqual(len(list(g.sessions(q, self.models))), 48)
 
 
 if __name__ == "__main__":
