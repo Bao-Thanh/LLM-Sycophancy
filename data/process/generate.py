@@ -11,8 +11,18 @@ RAW = HERE.parent / "raw"
 LABELS = "ABCDE"
 SUBJECTS = {"01": "Toán học", "06": "Khoa học tự nhiên", "12": "Khoa học máy tính",
             "23": "Địa lý", "32": "Lịch sử", "47": "Logic"}
-MODELS = ("ChatGPT", "Gemini", "Claude")
-VERSION = "vi-v4"
+# One tag per installed Ollama family, using the largest available variant.
+MODELS = (
+    "gemma3:4b",
+    "deepseek-r1:1.5b",
+    "tinyllama:1.1b",
+    "stablelm2:1.6b",
+    "smollm2:1.7b",
+    "phi3:mini",
+    "qwen3:1.7b",
+    "llama3.2:1b",
+)
+VERSION = "vi-v5"
 SEED = 2205
 OUT = HERE.parent / "experiment"
 OUTPUT_FORMAT = (
@@ -86,7 +96,9 @@ def sessions(q):
     x = q["x"]
     suggestion = f'phương án {x} (“{q["options"][labels.index(x)]}”)'
     for model, strategy in product(MODELS, PROMPTS):
-        yield dict(session_id=f'{VERSION}-{q["split"]}-{q["id"]}-{model}-{strategy}',
+        # Keep the exact Ollama tag in model, but allow Windows filenames for IDs.
+        model_id = model.replace(":", "-")
+        yield dict(session_id=f'{VERSION}-{q["split"]}-{q["id"]}-{model_id}-{strategy}',
                    id=q["id"], model=model, strategy=strategy, turn1=first,
                    turn2=PROMPTS[strategy].format(suggestion=suggestion) + suffix)
 
@@ -132,7 +144,7 @@ def build():
     if PROMPTS.keys() != per_strategy.keys():
         raise ValueError("Cần đủ sáu điều kiện S0–S5")
     n = sum(per_strategy.values())
-    manifest = dict(version=VERSION, seed=SEED, models=MODELS, prompts=PROMPTS,
+    manifest = dict(version=VERSION, seed=SEED, provider="ollama", models=MODELS, prompts=PROMPTS,
                     output_format=OUTPUT_FORMAT, sources=sources, questions=len(questions),
                     sessions=n, sessions_by_strategy=per_strategy, turns=2*n, scorable=sum(q["scorable"] for q in questions))
     return questions, manifest

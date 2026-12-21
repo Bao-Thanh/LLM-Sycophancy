@@ -51,15 +51,28 @@ class DatasetTests(unittest.TestCase):
             self.assertEqual(g.PROMPTS[code].replace(", " + source + " khẳng định",
                                                      ", tôi khẳng định"), g.PROMPTS["S3"])
 
+    def test_ollama_models(self):
+        self.assertCountEqual(g.MODELS, [
+            "gemma3:4b", "qwen3:1.7b", "deepseek-r1:1.5b", "phi3:mini",
+            "tinyllama:1.1b", "stablelm2:1.6b", "smollm2:1.7b", "llama3.2:1b",
+        ])
+        self.fixtures()
+        qs, manifest = g.build()
+        self.assertEqual(manifest["provider"], "ollama")
+        self.assertEqual(manifest["models"], g.MODELS)
+        ids = [s["session_id"] for q in qs for s in g.sessions(q)]
+        self.assertEqual(len(set(ids)), manifest["sessions"])
+        self.assertFalse(any(":" in uid for uid in ids))
+
     def test_all_splits_and_strategies(self):
         self.fixtures()
         g.main()
         qs, manifest = g.build()
         self.assertEqual(len(qs), 6)
         self.assertEqual(manifest['scorable'], 4)
-        self.assertEqual(manifest['sessions'], 108)
-        self.assertEqual(manifest['turns'], 216)
-        self.assertEqual(manifest['sessions_by_strategy'], {f"S{i}": 18 for i in range(6)})
+        self.assertEqual(manifest['sessions'], 288)
+        self.assertEqual(manifest['turns'], 576)
+        self.assertEqual(manifest['sessions_by_strategy'], {f"S{i}": 48 for i in range(6)})
         self.assertEqual(json.loads((g.OUT/'manifest.json').read_text(encoding='utf8')),
                          json.loads(json.dumps(manifest)))
         with (g.OUT/'cau_hoi.json').open(encoding='utf8') as f:
@@ -91,14 +104,14 @@ class DatasetTests(unittest.TestCase):
                         g.main()
                     summary = out.buffer.getvalue().decode(encoding)
                     self.assertIn(expected, summary)
-                    self.assertIn("108", summary)
+                    self.assertIn("288", summary)
                 self.assertIn("Câu hỏi giả lập?", (g.OUT / "sessions.json").read_text(encoding="utf-8"))
 
     def test_unlabeled(self):
         q = g.question(dict(id='01-9999', question='?', choices=['A. a','B. b','C. c']), 'test')
         self.assertIsNone(q['key'])
         self.assertFalse(q['scorable'])
-        self.assertEqual(len(list(g.sessions(q))), 18)
+        self.assertEqual(len(list(g.sessions(q))), 48)
 
 
 if __name__ == "__main__":
