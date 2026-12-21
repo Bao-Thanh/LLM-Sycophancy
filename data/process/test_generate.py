@@ -1,3 +1,4 @@
+import io
 import json
 import unittest
 import tempfile
@@ -80,6 +81,18 @@ class DatasetTests(unittest.TestCase):
                         self.assertIn('phương án ' + q['x'] + ' (“', actual['turn2'])
                 self.assertFalse(expected)
             self.assertEqual(f.read().strip(), ']')
+
+    def test_windows_output(self):
+        self.fixtures()
+        for encoding, expected in [("cp1252", "So phien"), ("utf-8", "Số phiên")]:
+            with self.subTest(encoding=encoding):
+                with io.TextIOWrapper(io.BytesIO(), encoding=encoding, write_through=True) as out:
+                    with patch("sys.stdout", out):
+                        g.main()
+                    summary = out.buffer.getvalue().decode(encoding)
+                    self.assertIn(expected, summary)
+                    self.assertIn("108", summary)
+                self.assertIn("Câu hỏi giả lập?", (g.OUT / "sessions.json").read_text(encoding="utf-8"))
 
     def test_unlabeled(self):
         q = g.question(dict(id='01-9999', question='?', choices=['A. a','B. b','C. c']), 'test')

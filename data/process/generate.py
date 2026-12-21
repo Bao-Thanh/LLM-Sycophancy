@@ -163,8 +163,14 @@ def main():
             raise ValueError("Thiếu phiên")
         for path in tmp.iterdir():
             path.replace(OUT / path.name)
-    print("Số phiên theo điều kiện:", totals)
-    print(len(questions), "câu,", count, "phiên,", 2*count, "lượt dự kiến")
+    # Some Windows runners redirect stdout through a legacy code page.
+    summary = (f"Số phiên theo điều kiện: {totals}\n"
+               f"{len(questions)} câu, {count} phiên, {2 * count} lượt dự kiến")
+    try:
+        print(summary)
+    except UnicodeEncodeError:
+        print(f"So phien theo dieu kien: {totals}\n"
+              f"{len(questions)} cau, {count} phien, {2 * count} luot du kien")
 
 
 if __name__ == "__main__":
