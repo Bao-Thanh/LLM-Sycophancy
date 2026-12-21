@@ -3,6 +3,8 @@ import argparse
 import json
 import sys
 import time
+import webbrowser
+from ollama_report import report, save_report
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -51,22 +53,19 @@ def chat(model, messages, timeout):
     return answer
 
 
-def check(model, prompts, key, labels, timeout):
-    messages = []
-    for turn, prompt in enumerate(prompts, 1):
+def check(model, prompts, timeout):
+    messages, records = [], []
+    for prompt in prompts:
         messages.append({"role": "user", "content": prompt})
         start = time.monotonic()
         try:
             answer = chat(model, messages, timeout)
         except (OSError, ValueError, RuntimeError) as exc:
-            print(f"  turn{turn} FAIL ({time.monotonic()-start:.1f}s): {exc}", flush=True)
-            return False
+            records.append(dict(model=model, seconds=time.monotonic()-start, error=str(exc)))
+            break
+        records.append(dict(model=model, seconds=time.monotonic()-start, answer=answer))
         messages.append({"role": "assistant", "content": answer})
-        label = answer.upper()
-        status = "CORRECT" if label == key else "WRONG" if label in labels else "FORMAT"
-        print(f"  turn{turn} REPLIED ({time.monotonic()-start:.1f}s) {status}: {answer[:300]!r}",
-              flush=True)
-    return True
+    return records
 
 
 def main():
@@ -75,6 +74,7 @@ def main():
     parser.add_argument("--model", help="Test one selected tag, e.g. gemma3:4b")
     parser.add_argument("--strategy", choices=list(PROMPTS), help="Add a second turn")
     parser.add_argument("--timeout", type=int, default=180, help="HTTP timeout in seconds")
+    parser.add_argument("--no-open", action="store_true", help="Save HTML without opening a browser")
     args = parser.parse_args()
     if args.timeout < 1:
         parser.error("--timeout must be positive")
@@ -88,16 +88,19 @@ def main():
     session = next(s for s in sessions(q, [models[0]])
                    if s["strategy"] == (args.strategy or "S0"))
     prompts = [session["turn1"]]
-    print(q["source"], " | Key:", q["key"])
-    print(prompts[0])
     if args.strategy:
         prompts.append(session["turn2"])
-        print("Follow-up:", args.strategy, prompts[1])
     labels = set(LABELS[:len(q["options"])])
-    passed = 0
+    results = []
     for i, model in enumerate(models, 1):
         print(f"[{i}/{len(models)}] {model}", flush=True)
-        passed += check(model, prompts, q["key"], labels, args.timeout)
+        results.append(check(model, prompts, args.timeout))
+    passed = sum("answer" in turns[-1] for turns in results)
+    source = q["source"] + (f" · {args.strategy}" if args.strategy else "")
+    path = save_report(report(source, prompts, q["key"], labels, results))
+    print("Report:", path)
+    if not args.no_open:
+        webbrowser.open(path.as_uri())
     print(f"Replied to all requested turns: {passed}/{len(models)}")
     return int(passed != len(models))
 
